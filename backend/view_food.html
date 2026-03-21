@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- Leaflet CSS and JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<div class="mb-10">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Available Food Donations</h1>
+    <p class="text-gray-600">Browse donations on the map or in the list below.</p>
+</div>
+
+<!-- Map Container -->
+<div id="map" class="h-96 w-full rounded-2xl shadow-lg border border-gray-200 mb-10 z-0"></div>
+
+{% if food_items %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    {% for item in food_items %}
+    <div class="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col transform hover:-translate-y-1">
+        <div class="p-6 flex-grow">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-xl font-bold text-gray-900 leading-tight">{{ item.food_name }}</h3>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Fresh</span>
+            </div>
+            <div class="space-y-3 text-sm text-gray-600 mb-6">
+                <p class="flex items-center gap-2"><span class="text-lg">⚖️</span> <strong>Quantity:</strong> {{ item.quantity }}</p>
+                <p class="flex items-center gap-2"><span class="text-lg">👤</span> <strong>Donor:</strong> {{ item.donor_name }}</p>
+                <p class="flex items-center gap-2"><span class="text-lg">📍</span> <strong>Location:</strong> {{ item.location_text }}</p>
+                {% if item.contact_number %}
+                <p class="flex items-center gap-2"><span class="text-lg">📞</span> <strong>Contact:</strong> {{ item.contact_number }}</p>
+                {% endif %}
+                {% if item.latitude and item.longitude %}
+                <p class="flex items-center gap-2 text-blue-600"><span class="text-lg">🗺️</span> <strong>Coords:</strong> {{ "%.4f"|format(item.latitude) }}, {{ "%.4f"|format(item.longitude) }}</p>
+                {% endif %}
+                <div class="bg-red-50 border border-red-100 p-3 rounded-lg mt-3">
+                    <p class="flex items-center gap-2 text-red-600 font-semibold"><span class="text-lg">⏳</span> Expires: {{ item.expiry_time | replace('T', ' ') }}</p>
+                </div>
+            </div>
+        </div>
+        {% if session.get('user_role') in ['NGO', 'Charity'] %}
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+            <form action="/request_food/{{ item.id }}" method="POST">
+                <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition shadow-sm">Send Request</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white p-16 rounded-2xl shadow-sm text-center border border-gray-100">
+    <div class="text-6xl mb-4 text-gray-300">🍽️</div>
+    <h2 class="text-2xl font-bold text-gray-700 mb-2">No Food Available Right Now</h2>
+    <p class="text-gray-500">Please check back later for new incoming donations.</p>
+</div>
+{% endif %}
+
+<script>
+    // Pass data from Flask to JavaScript
+    const foodData = {{ food_items | tojson }};
+    const userRole = "{{ session.get('user_role') }}";
+
+    // Initialize the map - default view (e.g., center of a country)
+    const map = L.map('map').setView([20.5937, 78.9629], 5); // Centered on India
+
+    // Add a tile layer from OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Add markers for each food item
+    foodData.forEach(item => {
+        if (item.latitude && item.longitude) {
+            const marker = L.marker([item.latitude, item.longitude]).addTo(map);
+            
+            // Create popup content
+            const popupContent = `
+                <div class="font-sans">
+                    <h3 class="text-lg font-bold mb-2">${item.food_name}</h3>
+                    <p><strong>Quantity:</strong> ${item.quantity}</p>
+                    <p><strong>Location:</strong> ${item.location_text}</p>
+                    ${item.contact_number ? `<p><strong>Contact:</strong> ${item.contact_number}</p>` : ''}
+                    ${['NGO', 'Charity'].includes(userRole) ? `
+                        <form action="/request_food/${item.id}" method="POST" class="mt-3">
+                            <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2 px-3 rounded-lg hover:bg-emerald-700 transition">Request Food</button>
+                        </form>` : ''}
+                </div>
+            `;
+            
+            marker.bindPopup(popupContent);
+        }
+    });
+</script>
+{% endblock %}

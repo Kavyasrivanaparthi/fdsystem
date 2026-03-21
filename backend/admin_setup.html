@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-lg border border-red-200 mt-12 fade-in">
+    <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-red-600">Dev: Admin Setup</h2>
+        <p class="text-gray-500 mt-2">Temporary route to reset your administrator access.</p>
+    </div>
+    <form action="/admin-setup" method="POST" class="space-y-5">
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Admin Name</label>
+            <input type="text" name="name" placeholder="e.g., System Admin" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Admin Email</label>
+            <input type="email" name="email" placeholder="admin@example.com" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">New Password</label>
+            <input type="password" name="password" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition">
+        </div>
+        <button type="submit" class="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition duration-300 shadow-md">Reset & Create Admin</button>
+    </form>
+</div>
+{% endblock %}

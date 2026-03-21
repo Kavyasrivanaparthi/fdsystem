@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-8 flex justify-between items-center border-b pb-6">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Administrator Panel</h1>
+        <p class="text-gray-600 mt-1">Review and manage platform requests seamlessly.</p>
+    </div>
+    <a href="/dashboard" class="bg-gray-800 text-white px-5 py-2 rounded-lg hover:bg-gray-900 transition font-bold shadow-sm">Back to Stats</a>
+</div>
+
+<!-- Requests Management -->
+<div class="bg-white rounded-2xl shadow-md overflow-hidden mb-10 border border-gray-100">
+    <div class="bg-gray-800 px-6 py-5 border-b">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">🛡️ Manage Pending Food Requests</h2>
+    </div>
+    
+    <!-- Data is now passed from the app.py route -->
+    <div class="p-0">
+        {% if all_requests %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 text-gray-700 text-sm uppercase tracking-wider border-b">
+                        <th class="p-5 font-bold">ID</th>
+                        <th class="p-5 font-bold">Requesting Org</th>
+                        <th class="p-5 font-bold">Food Description</th>
+                        <th class="p-5 font-bold">Status</th>
+                        <th class="p-5 font-bold text-right">Admin Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-600 divide-y divide-gray-100">
+                    {% for req in all_requests %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-5 font-semibold text-gray-900">#{{ req.id }}</td>
+                        <td class="p-5 font-medium text-gray-800">{{ req.requester_name }}</td>
+                        <td class="p-5">{{ req.food_name }}</td>
+                        <td class="p-5">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold
+                                {% if req.status == 'Pending' %} bg-yellow-100 text-yellow-700 
+                                {% elif req.status == 'Approved' %} bg-green-100 text-green-700 
+                                {% else %} bg-red-100 text-red-700 {% endif %}">
+                                {{ req.status }}
+                            </span>
+                        </td>
+                        <td class="p-5 text-right space-x-2">
+                            {% if req.status == 'Pending' %}
+                            <a href="/admin/request/{{ req.id }}/approve" class="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-green-600 transition shadow-sm">Approve</a>
+                            <a href="/admin/request/{{ req.id }}/reject" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-600 transition shadow-sm">Reject</a>
+                            {% else %}
+                            <span class="text-gray-400 italic text-sm font-medium border border-gray-200 px-3 py-1 rounded-lg">Action taken</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-10">
+            <p class="text-gray-500 text-lg">No food requests found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Users Management -->
+<div class="bg-white rounded-2xl shadow-md overflow-hidden mb-10 border border-gray-100">
+    <div class="bg-gray-800 px-6 py-5 border-b">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">👥 All Registered Users</h2>
+    </div>
+    <div class="p-0">
+        {% if all_users %}
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-left border-collapse relative">
+                <thead class="sticky top-0 bg-gray-50 z-10">
+                    <tr class="text-gray-700 text-sm uppercase tracking-wider border-b border-t">
+                        <th class="p-5 font-bold">ID</th>
+                        <th class="p-5 font-bold">Name</th>
+                        <th class="p-5 font-bold">Email</th>
+                        <th class="p-5 font-bold">Phone</th>
+                        <th class="p-5 font-bold">Role</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-600 divide-y divide-gray-100">
+                    {% for user in all_users %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-5 font-semibold text-gray-900">#{{ user.id }}</td>
+                        <td class="p-5 font-medium text-gray-800">{{ user.name }}</td>
+                        <td class="p-5">{{ user.email }}</td>
+                        <td class="p-5">{{ user.phone or 'N/A' }}</td>
+                        <td class="p-5">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-10">
+            <p class="text-gray-500 text-lg">No users found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- All Donations Management -->
+<div class="bg-white rounded-2xl shadow-md overflow-hidden mb-10 border border-gray-100">
+    <div class="bg-gray-800 px-6 py-5 border-b">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">🍱 All Listed Donations</h2>
+    </div>
+    <div class="p-0">
+        {% if all_donations %}
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-left border-collapse relative">
+                <thead class="sticky top-0 bg-gray-50 z-10">
+                    <tr class="text-gray-700 text-sm uppercase tracking-wider border-b border-t">
+                        <th class="p-5 font-bold">ID</th>
+                        <th class="p-5 font-bold">Food Description</th>
+                        <th class="p-5 font-bold">Donor Name</th>
+                        <th class="p-5 font-bold">Quantity</th>
+                        <th class="p-5 font-bold">Expiry Time</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-600 divide-y divide-gray-100">
+                    {% for item in all_donations %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-5 font-semibold text-gray-900">#{{ item.id }}</td>
+                        <td class="p-5 font-medium text-gray-800">{{ item.food_name }}</td>
+                        <td class="p-5">{{ item.donor_name }}</td>
+                        <td class="p-5">{{ item.quantity }}</td>
+                        <td class="p-5 text-red-600 font-medium">{{ item.expiry_time | replace('T', ' ') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-10">
+            <p class="text-gray-500 text-lg">No donations found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

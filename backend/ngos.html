@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-10 text-center fade-in">
+    <h1 class="text-4xl font-bold text-gray-800 mb-4">Connect with Partner NGOs</h1>
+    <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover and connect with registered charities dedicated to fighting food waste and hunger in our communities.</p>
+</div>
+
+<!-- Search Bar -->
+<div class="mb-10 max-w-2xl mx-auto">
+    <input type="text" id="search-ngo" placeholder="Search NGOs by name, location, or focus area..." class="w-full px-5 py-4 bg-white border border-gray-200 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition text-gray-700">
+</div>
+
+<!-- Container where JS will inject NGO cards -->
+<div id="ngo-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <!-- Loading Skeleton -->
+    <div class="col-span-full text-center py-12">
+        <div class="animate-pulse flex flex-col items-center">
+            <div class="h-10 w-10 bg-gray-200 rounded-full mb-4"></div>
+            <div class="h-4 w-48 bg-gray-200 rounded mb-2"></div>
+            <div class="h-3 w-32 bg-gray-200 rounded"></div>
+        </div>
+        <p class="text-gray-500 font-medium mt-4">Loading available NGOs...</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let allNgos = [];
+        const container = document.getElementById('ngo-container');
+        const searchInput = document.getElementById('search-ngo');
+
+        fetch('/api/ngos')
+            .then(response => response.json())
+            .then(data => {
+                if (data.ngos && data.ngos.length > 0) {
+                    allNgos = data.ngos;
+                    renderNgos(allNgos);
+                }
+            })
+            .catch(error => console.error('Error fetching NGOs:', error));
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allNgos.filter(n => 
+                n.name.toLowerCase().includes(term) || 
+                n.location.toLowerCase().includes(term) || 
+                n.description.toLowerCase().includes(term)
+            );
+            renderNgos(filtered);
+        });
+
+        function renderNgos(ngos) {
+            container.innerHTML = '';
+            if (ngos.length === 0) {
+                container.innerHTML = '<p class="col-span-full text-center py-10 text-gray-500 text-lg">No NGOs found matching your search criteria.</p>';
+                return;
+            }
+            ngos.forEach(ngo => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 p-6 flex flex-col transform hover:-translate-y-1 fade-in';
+                card.innerHTML = `
+                    <div class="flex items-start mb-4 gap-4">
+                        <div class="text-4xl bg-emerald-50 p-3 rounded-full">🏢</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 leading-tight">${ngo.name}</h3>
+                            <p class="text-sm text-emerald-600 font-semibold mt-1">✓ Verified Partner</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-600 mb-6 flex-grow">
+                        <p class="flex items-center gap-2"><span class="text-lg">📍</span> <strong>Location:</strong> ${ngo.location}</p>
+                        <p class="flex items-center gap-2"><span class="text-lg">📞</span> <strong>Contact:</strong> ${ngo.contact}</p>
+                        <p class="mt-4 text-gray-700 leading-relaxed border-t border-gray-100 pt-4">${ngo.description}</p>
+                    </div>
+                    <button class="w-full bg-emerald-50 text-emerald-700 font-bold py-3 rounded-lg hover:bg-emerald-100 transition shadow-sm border border-emerald-200" onclick="alert('Contacting ${ngo.name} is not available in demo mode.')">Contact NGO</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+    });
+</script>
+{% endblock %}

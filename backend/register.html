@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mt-8">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Create an Account</h2>
+    <form action="/register" method="POST" class="space-y-5">
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Full Name / Organization Name</label>
+            <input type="text" name="name" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Email Address</label>
+            <input type="email" name="email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Phone Number</label>
+            <input type="tel" name="phone" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Password</label>
+            <input type="password" name="password" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-semibold mb-2">Role</label>
+            <select name="role" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-pointer">
+                <option value="Normal User">Normal User (Donor)</option>
+                <option value="Event Manager">Event Manager (Donor)</option>
+                <option value="NGO">NGO (Receiver)</option>
+                <option value="Charity">Charity (Receiver)</option>
+                <option value="Admin">System Administrator</option>
+            </select>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition duration-300 shadow-md mt-4">Register Now</button>
+    </form>
+    <p class="text-center mt-6 text-gray-600">Already have an account? <a href="/login" class="text-emerald-600 font-bold hover:underline">Login here</a></p>
+</div>
+{% endblock %}

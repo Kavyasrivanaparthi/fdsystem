@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+    <div class="mb-8 border-b pb-4">
+        <h2 class="text-3xl font-bold text-gray-800">List a Food Donation</h2>
+        <p class="text-gray-500 mt-2">Help us combat food waste by providing details about the available food.</p>
+    </div>
+    <form action="/add_food" method="POST" class="space-y-6">
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Food Name / Description</label>
+            <input type="text" name="food_name" placeholder="e.g., 50 plates of Veg Biryani" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Quantity (Serving Size)</label>
+            <input type="text" name="quantity" placeholder="e.g., Serves roughly 50 people" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Pickup Location Address</label>
+            <textarea name="location_text" rows="3" placeholder="Enter complete address and any pickup instructions" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition resize-none"></textarea>
+        </div>
+        
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Contact Number</label>
+            <input type="tel" name="contact_number" placeholder="e.g., +1 234 567 8900" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+
+        <!-- GPS Location -->
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Live GPS Location</label>
+            <div class="flex items-center gap-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                <button type="button" onclick="getLocation()" class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition">📍 Get My Location</button>
+                <span id="location-status" class="text-gray-500 font-medium">Location not captured.</span>
+            </div>
+            <!-- Hidden fields to store coordinates -->
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+        </div>
+
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Expiry Time (Strict)</label>
+            <input type="datetime-local" name="expiry_time" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+            <p class="text-sm text-red-500 mt-2 font-medium">⚠️ Food will automatically be hidden from NGOs after this exact time.</p>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 text-white font-bold text-lg py-4 rounded-lg hover:bg-emerald-700 transition duration-300 shadow-md mt-6">Publish Donation</button>
+    </form>
+</div>
+
+<script src="/geolocation.js"></script>
+{% endblock %}
